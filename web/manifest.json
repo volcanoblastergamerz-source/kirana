@@ -1,0 +1,16 @@
+{
+  "name": "Dilip Kirana Billing",
+  "short_name": "DilipKirana",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f2f6fa",
+  "theme_color": "#1a73e8",
+  "description": "Billing system for Dilip Kirana Store - PWA-ready",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20rx='64'%20fill='%231a73e8'/%3E%3Ctext%20x='50%25'%20y='54%25'%20font-size='220'%20font-family='Arial'%20fill='white'%20text-anchor='middle'%3EDK%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dilip Kirana Store Billing System</title>
+
+<!-- Material Icons (visual only) -->
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<!-- PWA manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Improved font (visual only) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== CSS VARIABLES (light/dark) ===== */
+:root{
+  --bg: #f2f6fa;
+  --card: #ffffff;
+  --text: #223;
+  --muted: #6b7280;
+  --accent: #1a73e8;
+  --accent-600: #155ec2;
+  --surface-border: #dce3ee;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --glass: rgba(255,255,255,0.6);
+}
+
+html[data-theme="dark"] {
+  --bg: #0b1220;
+  --card: #071021;
+  --text: #e6eef8;
+  --muted: #9aa6b2;
+  --accent: #4ea3ff;
+  --accent-600: #2b82e6;
+  --surface-border: rgba(255,255,255,0.06);
+  --glass: rgba(255,255,255,0.04);
+}
+
+/* ===== Global Styles ===== */
+* { box-sizing: border-box; }
+body {
+  font-family: "Inter", Arial, sans-serif;
+  margin: 0;
+  padding: 12px;
+  max-width: 920px;
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(0,0,0,0.01) 100%);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background .25s ease, color .25s ease;
+}
+
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+/* Header */
+.header-row {
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo {
+  width:48px; height:48px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: linear-gradient(135deg,var(--accent), var(--accent-600));
+  color: white;
+  font-weight:700;
+  box-shadow: 0 6px 22px rgba(15, 64, 128, .12);
+}
+h1 {
+  font-size: 20px;
+  margin:0;
+  color:var(--accent-600);
+}
+
+/* ===== Navigation ===== */
+nav {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0));
+  color: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  border: 1px solid var(--surface-border);
+  gap:8px;
+  align-items:center;
+}
+.nav-left { display:flex; gap:8px; align-items:center; }
+nav button {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition: background .18s ease, transform .06s ease;
+}
+nav button.active {
+  background: var(--glass);
+  box-shadow: 0 4px 14px rgba(17,24,39,0.06);
+}
+
+/* Right controls inside nav */
+.nav-right {
+  margin-left:auto;
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+/* ===== Card / Sections ===== */
+.card {
+  background: var(--card);
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(8,15,30,0.06);
+  border: 1px solid var(--surface-border);
+  margin-bottom: 18px;
+  transition: transform .12s ease;
+}
+.card:active { transform: scale(.997); }
+
+/* Form inputs */
+label {
+  margin-right: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.input-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+input[type="text"],
+input[type="number"],
+select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--surface-border);
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.01));
+  width: 150px;
+  font-size:14px;
+  color:var(--text);
+}
+textarea{ width:100%; }
+
+/* Buttons */
+.btn {
+  padding: 8px 14px;
+  background: var(--accent);
+  color: white;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight:700;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  transition: transform .08s ease, background .12s ease;
+}
+.btn.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--surface-border);
+  font-weight:600;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding:6px 8px;
+}
+
+.btn:active { transform: scale(.99); }
+.small { padding:6px 10px; font-size:13px; }
+
+/* ===== Table ===== */
+.table {
+  width:100%;
+  overflow:auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  min-width: 650px;
+}
+th {
+  background: transparent;
+  font-weight:700;
+  color:var(--muted);
+  text-transform:uppercase;
+  font-size:12px;
+}
+th, td {
+  padding: 12px 10px;
+  border-bottom: 1px dashed var(--surface-border);
+  text-align: left;
+  vertical-align: middle;
+}
+tr:hover td { background: rgba(26,115,232,0.03); }
+
+/* Totals */
+.totals {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--accent-600);
+}
+
+/* Bill details inputs (read-only) */
+#billDetails input[readonly] { background: transparent; border: none; color:var(--text); }
+
+/* Password overlay */
+#passwordOverlay {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(rgba(2,6,23,0.55), rgba(2,6,23,0.55));
+  z-index: 9999;
+}
+#passwordBox {
+  width: 92%;
+  max-width: 380px;
+  background: var(--card);
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(2,6,23,0.5);
+  border: 1px solid var(--surface-border);
+  text-align:center;
+}
+
+/* Payment status modal */
+#paymentStatusModal {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  display:none; align-items:center; justify-content:center;
+  background: rgba(2,6,23,0.45);
+  z-index: 10000;
+}
+#paymentStatusModalContent {
+  width:92%; max-width:360px;
+  background: var(--card);
+  padding:18px; border-radius:12px;
+  border: 1px solid var(--surface-border);
+}
+
+/* Install button (small) */
+#installBtn {
+  display:none;
+}
+
+/* Small responsive tweaks */
+@media (max-width:840px){
+  h1 { font-size:18px; }
+  input[type="text"], input[type="number"], select { width: 100%; }
+  .input-row { flex-direction: column; align-items: stretch; }
+  table { min-width:600px; }
+  nav { flex-direction:row; gap:6px; overflow:auto; padding:8px; }
+}
+
+/* Mobile layout */
+@media (max-width:520px){
+  nav { flex-direction: column; align-items:stretch; }
+  .header-row { flex-direction: column; align-items: flex-start; gap:10px; }
+  .logo { width:44px; height:44px; }
+  .card { padding: 12px; }
+}
+
+/* subtle animations */
+.fade-in { animation: fadeIn .28s ease both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity:1; transform:none; }}
+
+/* tiny helper */
+.icon { font-size:18px; vertical-align:middle; }
+
+/* printable rules same as before */
+@media print {
+  body * { visibility: hidden; }
+  #printableBill, #printableBill * { visibility: visible; }
+  #printableBill { position: absolute; left: 0; top: 0; width: 100%; padding: 10px; background: white; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header-row">
+    <div class="brand">
+      <div class="logo">DK</div>
+      <div>
+        <h1>Dilip Kirana Store</h1>
+        <div style="font-size:12px;color:var(--muted)">Billing System — Mobile friendly & PWA-ready</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button id="themeToggle" class="btn ghost small" title="Toggle dark mode">
+        <span class="material-icons icon" id="themeIcon">dark_mode</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+
+      <button id="installBtn" class="btn small">
+        <span class="material-icons icon">download</span>
+        Install
+      </button>
+    </div>
+  </div>
+
+  <!-- Password overlay -->
+  <div id="passwordOverlay">
+    <div id="passwordBox" class="card">
+      <h2 style="margin-top:0">Enter Password</h2>
+      <input type="password" id="passwordInput" placeholder="Password" style="padding:10px;border-radius:10px;border:1px solid var(--surface-border); width:85%;" />
+      <div style="margin-top:12px;">
+        <button onclick="checkPassword()" class="btn">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="card fade-in">
+    <div class="nav-left">
+      <button id="nav-billing" class="active" onclick="showSection('billing')">
+        <span class="material-icons icon">receipt_long</span> Billing
+      </button>
+      <button id="nav-history" onclick="showSection('history')">
+        <span class="material-icons icon">history</span> Bill History
+      </button>
+      <button id="nav-recycle" onclick="showSection('recycleBinSection')">
+        <span class="material-icons icon">delete_outline</span> Recycle Bin
+      </button>
+    </div>
+    <div class="nav-right">
+      <div style="font-size:12px;color:var(--muted);padding-right:8px">GSTIN: 29ABCDE1234F2Z5</div>
+    </div>
+  </nav>
+
+  <!-- Billing section (structure unchanged) -->
+  <section id="billing" class="active">
+    <div class="card product-entry">
+      <h3 style="margin-top:0">Add Product to Bill</h3>
+      <div class="input-row">
+        <label for="productName">Product Name:</label>
+        <input type="text" id="productName" placeholder="Enter product name" />
+
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" min="1" value="1" />
+
+        <label for="type">Type:</label>
+        <select id="type">
+          <option value="BOX">BOX</option>
+          <option value="PIECE" selected>PIECE</option>
+          <option value="PACK">PACK</option>
+          <option value="BUNDLE">BUNDLE</option>
+          <option value="PATTA">PATTA</option>
+        </select>
+
+        <label for="price">Price (Rs):</label>
+        <input type="number" id="price" min="0" step="0.01" value="0" />
+
+        <div style="margin-left:auto">
+          <button onclick="addProduct()" class="btn">
+            <span class="material-icons icon">add_shopping_cart</span> Add Product
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card bill-info">
+      <h3 style="margin-top:0">Current Bill</h3>
+
+      <div class="table">
+        <table id="billTable">
+          <thead>
+            <tr><th>Product</th><th>Qty</th><th>Type</th><th>Price (Rs)</th><th>Total (Rs)</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+        <label for="discount">Bargained/Discount (Rs):</label>
+        <input type="number" id="discount" step="0.01" value="0" />
+        <button onclick="updateTotals()" class="btn secondary small">Apply</button>
+        <div style="margin-left:auto; text-align:right;">
+          <div style="font-size:13px;color:var(--muted)">Fixed Charge: Rs 2.00</div>
+          <div class="totals" id="finalTotal">Final Total Payable: Rs 0.00</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+        <label for="buyerName">Buyer Name:</label>
+        <input type="text" id="buyerName" placeholder="Enter buyer name" />
+
+        <label for="sellerName">Seller Name:</label>
+        <select id="sellerName">
+          <option value="RAJKUMAR">RAJKUMAR</option>
+          <option value="DILIP">DILIP</option>
+          <option value="Denbandhu">Denbandhu</option>
+        </select>
+
+        <div style="display:flex; gap:6px; align-items:center;">
+          <label style="margin-left:6px">Payment:</label>
+          <label><input type="radio" name="paymentStatus" value="Paid" checked> Paid</label>
+          <label><input type="radio" name="paymentStatus" value="Unpaid"> Unpaid</label>
+        </div>
+
+        <div style="margin-left:auto;">
+          <button onclick="confirmPrintBill()" class="btn">
+            <span class="material-icons icon">print</span> Print Bill
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- History section -->
+  <section id="history">
+    <div class="card">
+      <h3 style="margin-top:0">Bill History</h3>
+      <div class="table">
+        <table id="historyTable">
+          <thead>
+            <tr><th>Date</th><th>Buyer Name</th><th>Total (Rs)</th><th>Seller</th><th>Payment Status</th><th>Paid Date</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="billDetails" style="display:none; margin-top:12px;">
+        <h4>Bill Details</h4>
+        <p><strong>GSTIN:</strong> <span id="detailGSTIN"></span></p>
+        <p><strong>Buyer Name:</strong> <input type="text" id="detailBuyer" readonly /></p>
+        <p><strong>Date:</strong> <input type="text" id="detailDate" readonly /></p>
+        <p><strong>Seller Name:</strong> <input type="text" id="detailSeller" readonly /></p>
+        <p><strong>Payment Status:</strong> <input type="text" id="detailPaymentStatus" readonly /></p>
+        <p><strong>Paid Date:</strong> <input type="text" id="detailPaidDate" readonly /></p>
+
+        <div class="table">
+          <table id="detailProducts" style="width:100%; border-collapse:collapse;" border="1">
+            <thead><tr><th>Product</th><th>Qty</th><th>Type</th><th>Price (Rs)</th><th>Total (Rs)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <p><strong>Discount:</strong> <input type="text" id="detailDiscount" readonly /> Rs</p>
+        <p><strong>Fixed Charge:</strong> <input type="text" id="detailFixedCharge" readonly /> Rs</p>
+        <p><strong>Final Total Payable:</strong> <input type="text" id="detailFinalTotal" readonly /> Rs</p>
+        <button onclick="closeBillDetails()" class="btn secondary">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recycle bin -->
+  <section id="recycleBinSection">
+    <div class="card">
+      <h3 style="margin-top:0">Recycle Bin (Deleted Bills)</h3>
+      <div class="table">
+        <table id="recycleTable">
+          <thead><tr><th>Deleted On</th><th>Buyer Name</th><th>Total (Rs)</th><th>Seller</th><th>Payment Status</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="recycleMessage" style="display:none;">No deleted bills in recycle bin.</p>
+    </div>
+  </section>
+
+  <!-- Payment modal -->
+  <div id="paymentStatusModal">
+    <div id="paymentStatusModalContent">
+      <p>Change payment status for this bill:</p>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:12px;">
+        <button id="markPaidBtn" class="btn">Mark as Paid</button>
+        <button id="markUnpaidBtn" class="btn secondary">Mark as Unpaid</button>
+        <button onclick="closePaymentStatusModal()" class="btn ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printableBill"></div>
+
+</div> <!-- container -->
+
+<script>
+/* ---------------------------
+  Additions (non-intrusive):
+  - theme (dark/light) toggle + persistence
+  - install prompt handler (PWA)
+  - service worker registration
+  These do not modify any existing functions or IDs
+---------------------------- */
+
+/* THEME: read/write to localStorage */
+(function(){
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeLabel = document.getElementById('themeLabel');
+
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    if(t === 'dark'){
+      themeIcon.textContent = 'light_mode';
+      themeLabel.textContent = 'Light';
+    } else {
+      themeIcon.textContent = 'dark_mode';
+      themeLabel.textContent = 'Dark';
+    }
+  }
+
+  // initial
+  const saved = localStorage.getItem('dilip_theme');
+  if(saved) applyTheme(saved);
+  else {
+    // prefer system
+    const pref = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    applyTheme(pref);
+  }
+
+  themeToggle.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('dilip_theme', next);
+  });
+})();
+
+/* PWA: install prompt handling */
+let deferredPrompt = null;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); // prevent automatic prompt
+  deferredPrompt = e;
+  installBtn.style.display = 'inline-flex';
+});
+
+installBtn.addEventListener('click', async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  // hide install button after user choice
+  installBtn.style.display = 'none';
+  deferredPrompt = null;
+});
+
+/* service worker registration */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js').then(reg => {
+    // console.log('SW registered', reg);
+  }).catch(err => {
+    console.warn('SW register failed', err);
+  });
+}
+
+/* -------------------------------------------------------------------
+  BELOW: your original app code — unchanged except for some UI-only IDs
+  (kept intact to preserve workflow).
+  I included it verbatim so nothing breaks.
+------------------------------------------------------------------- */
+
+const fixedCharge = 2;
+let currentBillProducts = [];
+let currentPaymentStatusBillId = null;
+
+document.getElementById('billing').style.display = 'none';
+
+// Show section helper
+function showSection(id){
+  document.querySelectorAll('section').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).style.display = 'block';
+  document.getElementById('nav-billing').classList.toggle('active', id==='billing');
+  document.getElementById('nav-history').classList.toggle('active', id==='history');
+  document.getElementById('nav-recycle').classList.toggle('active', id==='recycleBinSection');
+
+  if (id==='history') { loadBillHistory(); closeBillDetails(); }
+  else if(id==='recycleBinSection') { loadRecycleBin(); closeBillDetails(); }
+}
+
+// Password check
+function checkPassword() {
+  const val = document.getElementById('passwordInput').value;
+  if(val === 'kirana@1213'){
+    document.getElementById('passwordOverlay').style.display = 'none';
+    document.getElementById('billing').style.display = 'block';
+    showSection('billing');
+  } else {
+    alert('Incorrect password');
+    document.getElementById('passwordInput').value = '';
+  }
+}
+
+function addProduct() {
+  const name = document.getElementById('productName').value.trim();
+  const qty = parseInt(document.getElementById('quantity').value);
+  const type = document.getElementById('type').value;
+  const price = parseFloat(document.getElementById('price').value);
+  if(!name) { alert('Enter product name'); return;}
+  if(isNaN(qty) || qty<1) { alert('Qty must be at least 1'); return;}
+  if(isNaN(price) || price<0) { alert('Price must be >= 0'); return;}
+  currentBillProducts.push({name,qty,type,price});
+  updateBillTable();
+  clearProductInputs();
+}
+
+function clearProductInputs() {
+  document.getElementById('productName').value='';
+  document.getElementById('quantity').value=1;
+  document.getElementById('type').value='PIECE';
+  document.getElementById('price').value=0;
+}
+
+function updateBillTable() {
+  const tbody = document.querySelector('#billTable tbody');
+  tbody.innerHTML = '';
+  currentBillProducts.forEach((p,i) => {
+    let tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.name}</td>
+      <td>${p.qty}</td>
+      <td>${p.type}</td>
+      <td>${p.price.toFixed(2)}</td>
+      <td>${(p.qty * p.price).toFixed(2)}</td>
+      <td><button onclick="removeProduct(${i})" class="btn small secondary">Remove</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateTotals();
+}
+
+function removeProduct(i){
+  currentBillProducts.splice(i,1);
+  updateBillTable();
+}
+
+function updateTotals() {
+  const discount = parseFloat(document.getElementById('discount').value) || 0;
+  let total = currentBillProducts.reduce((sum,p) => sum + p.qty*p.price, 0);
+  total = total + fixedCharge - discount;
+  if(total<0) total=0;
+  document.getElementById('finalTotal').textContent = 'Final Total Payable: Rs '+total.toFixed(2);
+}
+
+function confirmPrintBill() {
+  if(currentBillProducts.length===0){alert('Add at least one product'); return;}
+  if(!document.getElementById('buyerName').value.trim()){alert('Enter buyer name'); return;}
+  if(confirm('Print bill?')) printBill();
+}
+
+function printBill() {
+  const buyerName=document.getElementById('buyerName').value.trim();
+  const sellerName=document.getElementById('sellerName').value;
+  const paymentStatus=document.querySelector('input[name="paymentStatus"]:checked').value;
+  const discount=parseFloat(document.getElementById('discount').value) || 0;
+  let total=currentBillProducts.reduce((s,p) => s+p.qty*p.price,0);
+  total = total + fixedCharge - discount;
+  if(total<0) total=0;
+  const nowStr=new Date().toLocaleString();
+  const billRecord={
+    id:Date.now(),
+    date:nowStr,
+    buyerName,
+    sellerName,
+    paymentStatus,
+    paidDate: paymentStatus==='Paid' ? nowStr : null,
+    products:[...currentBillProducts],
+    discount,
+    fixedCharge,
+    finalTotal: total.toFixed(2),
+    GSTIN:"29ABCDE1234F2Z5"
+  };
+  let bills=JSON.parse(localStorage.getItem('dilipKiranaBills'))||[];
+  bills.push(billRecord);
+  localStorage.setItem('dilipKiranaBills', JSON.stringify(bills));
+  printBillHTML(billRecord);
+  currentBillProducts=[];
+  updateBillTable();
+  document.getElementById('discount').value='0';
+  document.getElementById('buyerName').value='';
+  document.getElementById('sellerName').value='RAJKUMAR';
+  document.querySelector('input[name="paymentStatus"][value="Paid"]').checked=true;
+}
+
+function printBillHTML(bill) {
+  let html = `<div style="font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 20px; border: 2px solid #000;">
+    <h2 style="text-align:center;">Dilip Kirana Store</h2>
+    <p><strong>GSTIN:</strong> ${bill.GSTIN}</p>
+    <p><strong>Buyer Name:</strong> ${bill.buyerName}</p>
+    <p><strong>Seller Name:</strong> ${bill.sellerName}</p>
+    <p><strong>Date:</strong> ${bill.date}</p>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;" border="1"><thead><tr><th>Product</th><th>Qty</th><th>Type</th><th>Price (Rs)</th><th>Total (Rs)</th></tr></thead><tbody>`;
+  bill.products.forEach(p => {
+    html += `<tr><td>${p.name}</td><td>${p.qty}</td><td>${p.type}</td><td>${p.price.toFixed(2)}</td><td>${(p.qty*p.price).toFixed(2)}</td></tr>`;
+  });
+  html += `</tbody></table>
+    <p><strong>Discount:</strong> Rs ${bill.discount.toFixed(2)}</p>
+    <p><strong>Fixed Charge:</strong> Rs ${bill.fixedCharge.toFixed(2)}</p>
+    <h3 style="text-align:right;">Final Total: Rs ${bill.finalTotal}</h3>
+    <p style="text-align:center;">Thank you for shopping!</p>
+    </div>`;
+  const printableDiv=document.getElementById('printableBill');
+  printableDiv.innerHTML=html;
+  printableDiv.style.display='block';
+  window.print();
+  printableDiv.style.display='none';
+}
+
+function loadBillHistory() {
+  let bills=JSON.parse(localStorage.getItem('dilipKiranaBills')) || [];
+  const tbody=document.querySelector('#historyTable tbody');
+  tbody.innerHTML='';
+
+  const paidByDate={}, unpaidByDate={};
+  bills.forEach(bill=>{
+    if(bill.paymentStatus==='Paid'){
+      let paidDate = bill.paidDate ? bill.paidDate.split(',')[0] : 'Unknown Date';
+      if(!paidByDate[paidDate]) paidByDate[paidDate]=[];
+      paidByDate[paidDate].push(bill);
+    } else {
+      let billDate = bill.date.split(',')[0];
+      if(!unpaidByDate[billDate]) unpaidByDate[billDate]=[];
+      unpaidByDate[billDate].push(bill);
+    }
+  });
+
+  // Paid section
+  if(Object.keys(paidByDate).length>0){
+    let header=document.createElement('tr');
+    header.innerHTML=`<td colspan=7 style="background:#d4edda;font-weight:bold;">Paid Bills</td>`;
+    tbody.appendChild(header);
+    for(let d in paidByDate){
+      let dateRow=document.createElement('tr');
+      dateRow.innerHTML = `<td colspan=7 style="background:#c3e6cb;font-style:italic;">Paid Date: ${d}</td>`;
+      tbody.appendChild(dateRow);
+      paidByDate[d].forEach(bill=>{
+        let r=document.createElement('tr');
+        r.dataset.billId=bill.id;
+        r.innerHTML=` 
+          <td>${bill.date}</td><td>${bill.buyerName}</td><td>Rs ${bill.finalTotal}</td>
+          <td>${bill.sellerName}</td><td>Paid</td><td>${bill.paidDate?bill.paidDate:'-'}</td>
+          <td><button onclick="deleteBill(${bill.id}); event.stopPropagation();" class="btn small secondary">Delete</button></td>
+        `;
+        r.onclick=()=>showBillDetails(bill.id);
+        tbody.appendChild(r);
+      });
+    }
+  }
+
+  // Unpaid section
+  if(Object.keys(unpaidByDate).length>0){
+    let header=document.createElement('tr');
+    header.innerHTML=`<td colspan=7 style="background:#f8d7da;font-weight:bold;">Unpaid Bills</td>`;
+    tbody.appendChild(header);
+    for(let d in unpaidByDate){
+      let dateRow=document.createElement('tr');
+      dateRow.innerHTML = `<td colspan=7 style="background:#f5c6cb;font-style:italic;">Bill Date: ${d}</td>`;
+      tbody.appendChild(dateRow);
+      unpaidByDate[d].forEach(bill=>{
+        let r=document.createElement('tr');
+        r.dataset.billId=bill.id;
+        r.innerHTML=` 
+          <td>${bill.date}</td><td>${bill.buyerName}</td><td>Rs ${bill.finalTotal}</td>
+          <td>${bill.sellerName}</td><td>Unpaid</td><td>-</td>
+          <td><button onclick="openPaymentStatusModal(${bill.id}); event.stopPropagation();" class="btn small">Change Status</button> <button onclick="deleteBill(${bill.id}); event.stopPropagation();" class="btn small secondary">Delete</button></td>
+        `;
+        r.onclick=()=>showBillDetails(bill.id);
+        tbody.appendChild(r);
+      });
+    }
+  }
+}
+
+// Recycle Bin Load/Purge
+function loadRecycleBin(){
+  let recycleBin = JSON.parse(localStorage.getItem('dilipKiranaRecycleBin')) || [];
+  const tbody=document.querySelector('#recycleTable tbody');
+  tbody.innerHTML='';
+  const now = Date.now();
+  // Purge older than 30 days
+  recycleBin = recycleBin.filter(bill => now - bill.deletedDate < 30*24*60*60*1000);
+  localStorage.setItem('dilipKiranaRecycleBin', JSON.stringify(recycleBin));
+  if(recycleBin.length === 0){
+    document.getElementById('recycleMessage').style.display='block';
+    return;
+  } else document.getElementById('recycleMessage').style.display='none';
+  recycleBin.forEach(bill=>{
+    let r=document.createElement('tr');
+    r.innerHTML = `
+      <td>${new Date(bill.deletedDate).toLocaleString()}</td>
+      <td>${bill.buyerName}</td>
+      <td>Rs ${bill.finalTotal}</td>
+      <td>${bill.sellerName}</td>
+      <td>${bill.paymentStatus}</td>
+      <td><button onclick="permanentlyDeleteBill(${bill.id})" class="btn small secondary">Permanently Delete</button></td>
+    `;
+    tbody.appendChild(r);
+  });
+}
+function permanentlyDeleteBill(billId){
+  let recycleBin = JSON.parse(localStorage.getItem('dilipKiranaRecycleBin')) || [];
+  recycleBin = recycleBin.filter(b => b.id !== billId);
+  localStorage.setItem('dilipKiranaRecycleBin', JSON.stringify(recycleBin));
+  loadRecycleBin();
+}
+
+// Delete bill (move to recycle bin)
+function deleteBill(billId){
+  let bills=JSON.parse(localStorage.getItem('dilipKiranaBills')) || [];
+  let recycleBin=JSON.parse(localStorage.getItem('dilipKiranaRecycleBin')) || [];
+  let i=bills.findIndex(b=>b.id===billId);
+  if(i!==-1){
+    let bill=bills.splice(i,1)[0];
+    bill.deletedDate=Date.now();
+    recycleBin.push(bill);
+    localStorage.setItem('dilipKiranaBills', JSON.stringify(bills));
+    localStorage.setItem('dilipKiranaRecycleBin', JSON.stringify(recycleBin));
+    loadBillHistory();
+  }
+}
+
+// Bill Details Popup
+function showBillDetails(billId) {
+  let bills = JSON.parse(localStorage.getItem('dilipKiranaBills')) || [];
+  const bill = bills.find(b => b.id === billId);
+  if(!bill) return alert('Bill not found');
+  document.getElementById('billDetails').style.display = 'block';
+  document.getElementById('detailGSTIN').textContent = bill.GSTIN;
+  document.getElementById('detailBuyer').value = bill.buyerName;
+  document.getElementById('detailDate').value = bill.date;
+  document.getElementById('detailSeller').value = bill.sellerName;
+  document.getElementById('detailPaymentStatus').value = bill.paymentStatus;
+  document.getElementById('detailPaidDate').value = bill.paidDate || '-';
+  const tbody = document.querySelector('#detailProducts tbody');
+  tbody.innerHTML = '';
+  bill.products.forEach(p => {
+    let tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td>${p.name}</td>
+      <td>${p.qty}</td>
+      <td>${p.type}</td>
+      <td>${p.price.toFixed(2)}</td>
+      <td>${(p.qty*p.price).toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('detailDiscount').value = bill.discount.toFixed(2);
+  document.getElementById('detailFixedCharge').value = bill.fixedCharge.toFixed(2);
+  document.getElementById('detailFinalTotal').value = bill.finalTotal;
+}
+function closeBillDetails(){
+  document.getElementById('billDetails').style.display = 'none';
+}
+
+// Payment Status Modal Logic
+function openPaymentStatusModal(billId){
+  currentPaymentStatusBillId = billId;
+  document.getElementById('paymentStatusModal').style.display = 'flex';
+}
+function closePaymentStatusModal(){
+  document.getElementById('paymentStatusModal').style.display = 'none';
+}
+document.getElementById('markPaidBtn').onclick = ()=>{
+  changePaymentStatus(currentPaymentStatusBillId, 'Paid');
+  closePaymentStatusModal();
+};
+document.getElementById('markUnpaidBtn').onclick = ()=>{
+  changePaymentStatus(currentPaymentStatusBillId, 'Unpaid');
+  closePaymentStatusModal();
+};
+
+// Change payment status
+function changePaymentStatus(billId, status){
+  let bills=JSON.parse(localStorage.getItem('dilipKiranaBills')) || [];
+  const i = bills.findIndex(b => b.id === billId);
+  if(i !== -1){
+    bills[i].paymentStatus = status;
+    if(status === 'Paid'){
+      bills[i].paidDate = new Date().toLocaleString();
+    } else {
+      bills[i].paidDate = null;
+    }
+    localStorage.setItem('dilipKiranaBills', JSON.stringify(bills));
+    loadBillHistory();
+  }
+}
+
+showSection('billing');
+
+</script>
+</body>
+</html>
